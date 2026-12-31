@@ -54,6 +54,20 @@ not match the patch. The change remains local to `hardware/mediatek`. Check
 that repository's diff before future source updates and run the helper again
 after syncing. Keep the `out` directory when resuming the build.
 
+## Wi-Fi configuration
+
+The `wpa_supplicant.conf` module from `hardware/mediatek/wlan/config` owns
+`vendor/etc/wifi/wpa_supplicant.conf`. The device tree selects that module and
+copies only `p2p_supplicant_overlay.conf` and `wpa_supplicant_overlay.conf`.
+Copying a second base configuration to the same destination causes Kati to
+report duplicate commands.
+
+This uses the shared MediaTek base configuration, including `pmf=1`,
+`ctrl_interface=wlan0`, `rsn_overriding=1`, and `beacon_prot=1` in the audited
+`cnb` revision. The previous device base configuration used `pmf=0` and did
+not specify the other three settings. Both device overlays are unchanged.
+Wi-Fi operation still needs testing on a completed build.
+
 ```
 #
 # Copyright (C) 2026 plrine.
