@@ -89,8 +89,49 @@ duplicate entry in `device/mediatek/sepolicy_vndr/base/vendor/genfs_contexts`.
 It reports success when that entry is already absent and refuses a patch
 that does not match the source. The change remains local to the MediaTek
 policy repository; review its diff before syncing and rerun the helper after
-source updates. Keep `out` when resuming the build. This fix has not been
-tested in a build or on a device.
+source updates. Keep `out` when resuming the build.
+
+The helper was checked against both source revisions above. Tests cover
+first application, repeated application, preservation of unrelated local
+edits, paths containing spaces, and refusal of missing or incompatible
+sources. An isolated test with Android's `secilc`, policy version 30, and
+the original platform 202604 file reproduces the conflicting-rule error
+before removing the vendor Type-C rule and compiles successfully afterward.
+The full Android policy, ROM build, and USB operation still need testing
+on the server and device.
+
+### Resume the failed build on the server
+
+Run the following commands one at a time in Bash. Stop if a command fails.
+The source directory and lunch variant below follow the dew build guide;
+use the same variant as the interrupted build.
+
+```bash
+cd "$HOME/android/evox"
+git -C device/xiaomi/dew status --short
+git -C device/xiaomi/dew pull --ff-only https://github.com/OhMyDitzzy/android_device_xiaomi_dew.git evox-12.5
+sh device/xiaomi/dew/scripts/apply-mtkpower-vintf-fix.sh
+sh device/xiaomi/dew/scripts/apply-typec-genfs-fix.sh
+git -C device/mediatek/sepolicy_vndr diff -- base/vendor/genfs_contexts
+source build/envsetup.sh
+lunch lineage_dew-cp2a-userdebug
+set -o pipefail
+m -j4 precompiled_sepolicy 2>&1 | tee "$HOME/evox-dew-sepolicy-check.log"
+```
+
+If Git reports conflicting local changes, save and review them before
+retrying the pull. The policy diff should remove only the MediaTek
+`/class/typec` entry in addition to any changes you already had.
+After the policy target passes, continue packaging the ROM:
+
+```bash
+m -j4 evolution 2>&1 | tee -a "$HOME/evox-dew-build.log"
+```
+
+Keep the existing build output. Soong will regenerate the affected vendor
+policy and its dependent targets; no clean build is needed for this source
+change. Updating the device tree alone does not modify the MediaTek policy
+repository: run the helper there before resuming compilation.
 
 ```
 #
