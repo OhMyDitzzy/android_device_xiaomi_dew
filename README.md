@@ -20,6 +20,18 @@ It was released in August 2025.
 ## Device picture
 ![dew](https://fdn2.gsmarena.com/vv/bigpic/xiaomi-redmi-15c-4g.jpg)
 
+## Display AIDL dependency
+
+The stock display service and `libdisplayfeatureservice` require
+`vendor.xiaomi.hardware.displayfeature_aidl-V2-ndk.so`. Keep this library in
+`proprietary-files.txt` and regenerate the vendor makefiles after extraction.
+
+The stock callback uses a `oneway` method with two integer and three float
+arguments. The displayfeature AIDL V2 interface in Evolution X's
+`hardware/xiaomi` uses a synchronous method with two integer and two float
+arguments and a float return value. These interfaces have different ABIs.
+Preserve the stock library and its dependency name when updating the blobs.
+
 ```
 #
 # Copyright (C) 2026 plrine.

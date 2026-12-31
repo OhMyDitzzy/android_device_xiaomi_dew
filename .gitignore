@@ -1,2 +1,3 @@
 *.txt
 !/configs/public.libraries.txt
+!/proprietary-files.txt
