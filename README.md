@@ -32,6 +32,28 @@ arguments. The displayfeature AIDL V2 interface in Evolution X's
 arguments and a float return value. These interfaces have different ABIs.
 Preserve the stock library and its dependency name when updating the blobs.
 
+## MediaTek power VINTF fix
+
+Evolution X `hardware/mediatek` revision
+`8cea4863e395c6063cc9030630cdce68e0f38d10` installs the mtkpower manifest
+through both the service's `vintf_fragments` property and a standalone
+`vintf_fragment` module. Kati reports duplicate commands for
+`vendor.mediatek.hardware.mtkpower-service.stub.xml`.
+
+After syncing the source, run the included patch helper from the Android
+source root before building.
+
+```sh
+sh device/xiaomi/dew/scripts/apply-mtkpower-vintf-fix.sh
+```
+
+The patch switches the service to `vintf_fragment_modules` while retaining
+the service and its manifest. Running the helper again reports that the fix
+is already applied. It stops without applying changes when the source does
+not match the patch. The change remains local to `hardware/mediatek`. Check
+that repository's diff before future source updates and run the helper again
+after syncing. Keep the `out` directory when resuming the build.
+
 ```
 #
 # Copyright (C) 2026 plrine.

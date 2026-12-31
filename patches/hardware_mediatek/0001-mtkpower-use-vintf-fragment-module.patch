@@ -1,0 +1,21 @@
+From: OhMyDitzzy <162716377+OhMyDitzzy@users.noreply.github.com>
+Subject: [PATCH] mtkpower: Use the VINTF fragment module
+
+The standalone fragment already installs this manifest. Reference that
+module from the service so only one install rule owns the output XML.
+
+Applies to Evolution-X-Devices/hardware_mediatek cnb at
+8cea4863e395c6063cc9030630cdce68e0f38d10.
+
+diff --git a/aidl/mtkpower/Android.bp b/aidl/mtkpower/Android.bp
+--- a/aidl/mtkpower/Android.bp
++++ b/aidl/mtkpower/Android.bp
+@@ -8,7 +8,7 @@ cc_binary {
+     defaults: ["android.hardware.power-ndk_shared"],
+     relative_install_path: "hw",
+     init_rc: ["vendor.mediatek.hardware.mtkpower-service.stub.rc"],
+-    vintf_fragments: ["vendor.mediatek.hardware.mtkpower-service.stub.xml"],
++    vintf_fragment_modules: ["vendor.mediatek.hardware.mtkpower-service.stub.vintf"],
+     vendor: true,
+     srcs: [
+         "MtkPowerService.cpp",
