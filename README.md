@@ -32,27 +32,31 @@ arguments. The displayfeature AIDL V2 interface in Evolution X's
 arguments and a float return value. These interfaces have different ABIs.
 Preserve the stock library and its dependency name when updating the blobs.
 
-## MediaTek power VINTF fix
+## Build fixes included in synced source
 
-Evolution X `hardware/mediatek` revision
-`8cea4863e395c6063cc9030630cdce68e0f38d10` installs the mtkpower manifest
-through both the service's `vintf_fragments` property and a standalone
-`vintf_fragment` module. Kati reports duplicate commands for
-`vendor.mediatek.hardware.mtkpower-service.stub.xml`.
+The two cross-repository build fixes are committed directly to these forks:
 
-After syncing the source, run the included patch helper from the Android
-source root before building.
+| Source repository | Branch | Fix commit |
+| --- | --- | --- |
+| `OhMyDitzzy/hardware_mediatek` | `evox-12.5` | `35d8f96` |
+| `OhMyDitzzy/device_mediatek_sepolicy_vndr` | `evox-12.5` | `472fb7e` |
 
-```sh
-sh device/xiaomi/dew/scripts/apply-mtkpower-vintf-fix.sh
-```
+The power service references its standalone VINTF fragment module through
+`vintf_fragment_modules`, so only one rule installs the manifest. The vendor
+policy omits the duplicate `/class/typec` entry and uses the `sysfs_typec`
+label provided by platform genfs policy 202604.
 
-The patch switches the service to `vintf_fragment_modules` while retaining
-the service and its manifest. Running the helper again reports that the fix
-is already applied. It stops without applying changes when the source does
-not match the patch. The change remains local to `hardware/mediatek`. Check
-that repository's diff before future source updates and run the helper again
-after syncing. Keep the `out` directory when resuming the build.
+Both `evolution.dependencies` and `manifests/dew.xml` select these forks.
+The old patch files and application helpers have been removed. The source
+files in the forks are byte-for-byte identical to the results of those
+patches. The maintainer reports a successful ROM build with these fixes;
+boot and hardware operation still require device testing.
+
+Validation also exercised an actual Repo sync from the original MediaTek
+repositories to the published forks, preserving Git directories and stashes
+of tracked and untracked edits. A repeated sync succeeded without helpers.
+Repo's manifest parser resolved all six projects with the same URLs and
+branches as the dependency file.
 
 ## Wi-Fi configuration
 
@@ -68,70 +72,69 @@ This uses the shared MediaTek base configuration, including `pmf=1`,
 not specify the other three settings. Both device overlays are unchanged.
 Wi-Fi operation still needs testing on a completed build.
 
-## Platform 202604 Type-C SELinux label
+## Build from synced source
 
-The platform policy in Evolution X `system_sepolicy` revision
-`d615f412583f0fc051ef6969fd1e6d07dcca343b` labels `/sys/class/typec` as
-`sysfs_typec` in `compat/plat_sepolicy_genfs_202604.cil`. MediaTek policy
-revision `0aca6acb8e31edd7c8877006d9a1947b718e9116` labels the same path as
-`sysfs_usb_nonplat`. These duplicate `genfscon` entries stop
-`precompiled_sepolicy` compilation.
-
-After updating this device tree, run the included helper from the Android
-source root before resuming the build.
-
-```sh
-sh device/xiaomi/dew/scripts/apply-typec-genfs-fix.sh
-```
-
-The helper requires the platform's `sysfs_typec` label and removes only the
-duplicate entry in `device/mediatek/sepolicy_vndr/base/vendor/genfs_contexts`.
-It reports success when that entry is already absent and refuses a patch
-that does not match the source. The change remains local to the MediaTek
-policy repository; review its diff before syncing and rerun the helper after
-source updates. Keep `out` when resuming the build.
-
-The helper was checked against both source revisions above. Tests cover
-first application, repeated application, preservation of unrelated local
-edits, paths containing spaces, and refusal of missing or incompatible
-sources. An isolated test with Android's `secilc`, policy version 30, and
-the original platform 202604 file reproduces the conflicting-rule error
-before removing the vendor Type-C rule and compiles successfully afterward.
-The full Android policy, ROM build, and USB operation still need testing
-on the server and device.
-
-### Resume the failed build on the server
-
-Run the following commands one at a time in Bash. Stop if a command fails.
-The source directory and lunch variant below follow the dew build guide;
-use the same variant as the interrupted build.
+After initializing the Evolution X `cnb` manifest, install the dew local
+manifest below. It includes the device tree, kernel, vendor, fixed MediaTek
+repositories, and Xiaomi hardware. Run these commands one at a time in Bash,
+stopping if a command fails.
 
 ```bash
 cd "$HOME/android/evox"
-git -C device/xiaomi/dew status --short
-git -C device/xiaomi/dew pull --ff-only https://github.com/OhMyDitzzy/android_device_xiaomi_dew.git evox-12.5
-sh device/xiaomi/dew/scripts/apply-mtkpower-vintf-fix.sh
-sh device/xiaomi/dew/scripts/apply-typec-genfs-fix.sh
-git -C device/mediatek/sepolicy_vndr diff -- base/vendor/genfs_contexts
+mkdir -p .repo/local_manifests
+curl --fail --location --retry 3 \
+    https://raw.githubusercontent.com/OhMyDitzzy/android_device_xiaomi_dew/evox-12.5/manifests/dew.xml \
+    --output .repo/local_manifests/dew.xml
+repo sync -c -j4 --no-clone-bundle --no-tags --fail-fast
 source build/envsetup.sh
 lunch lineage_dew-cp2a-userdebug
 set -o pipefail
-m -j4 precompiled_sepolicy 2>&1 | tee "$HOME/evox-dew-sepolicy-check.log"
-```
-
-If Git reports conflicting local changes, save and review them before
-retrying the pull. The policy diff should remove only the MediaTek
-`/class/typec` entry in addition to any changes you already had.
-After the policy target passes, continue packaging the ROM:
-
-```bash
 m -j4 evolution 2>&1 | tee -a "$HOME/evox-dew-build.log"
 ```
 
-Keep the existing build output. Soong will regenerate the affected vendor
-policy and its dependent targets; no clean build is needed for this source
-change. Updating the device tree alone does not modify the MediaTek policy
-repository: run the helper there before resuming compilation.
+On subsequent sessions, use the same manifest, sync when updating sources,
+then run `source build/envsetup.sh`, `lunch`, and `m` as above. No separate
+patch application is needed after syncing. Keep the same lunch variant;
+use `lineage_dew-cp2a-user` if that was the previous build's variant.
+
+### Move an existing server checkout to the fixed forks
+
+Updating only this device tree leaves existing MediaTek checkouts pointing
+at their old sources. Install the new local manifest once. The following
+commands back up the old manifests and stash local MediaTek changes before
+syncing. Keep the stashes for review, particularly if they contain edits
+beyond the two former patches. Do not restore the old patches over the
+integrated fixes.
+
+```bash
+cd "$HOME/android/evox"
+backup_dir="$HOME/evox-dew-manifests-$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$backup_dir"
+cp -a .repo/local_manifests "$backup_dir/"
+git -C device/xiaomi/dew pull --ff-only https://github.com/OhMyDitzzy/android_device_xiaomi_dew.git evox-12.5
+git -C hardware/mediatek stash push --include-untracked -m before-dew-integrated-fixes
+git -C device/mediatek/sepolicy_vndr stash push --include-untracked -m before-dew-integrated-fixes
+cp device/xiaomi/dew/manifests/dew.xml .repo/local_manifests/dew.xml
+repo sync -c -j4 --no-clone-bundle --no-tags --fail-fast device/xiaomi/dew hardware/mediatek device/mediatek/sepolicy_vndr
+git -C hardware/mediatek log -1 --oneline
+git -C device/mediatek/sepolicy_vndr log -1 --oneline
+```
+
+A `No local changes to save` message is normal. If Git reports conflicting
+local changes or Repo reports duplicate project paths, stop and review them.
+Use only one local manifest entry for each path. The two MediaTek projects
+retain their original project names while the `dew` remote selects the
+fixed forks. Their heads should include `35d8f96` and `472fb7e`, respectively.
+
+Keep `out` and resume with the environment, lunch, and build commands above.
+To record all source revisions after a successful sync, run:
+
+```bash
+repo manifest -r -o "$HOME/evox-dew-$(date +%Y%m%d-%H%M%S).xml"
+```
+
+The fork branches hold the two MediaTek fixes; they do not pin the rest of
+Evolution X. Keep a revision manifest to reproduce a specific ROM version.
 
 ```
 #
