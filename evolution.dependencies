@@ -1,0 +1,29 @@
+[
+  {
+    "repository": "OhMyDitzzy/android_device_xiaomi_dew-kernel",
+    "target_path": "device/xiaomi/dew-kernel",
+    "remote": "github",
+    "revision": "lineage-23.2"
+  },
+  {
+    "repository": "OhMyDitzzy/proprietary_vendor_xiaomi_dew",
+    "target_path": "vendor/xiaomi/dew",
+    "remote": "github",
+    "revision": "lineage-23.2"
+  },
+  {
+    "repository": "device_mediatek_sepolicy_vndr",
+    "target_path": "device/mediatek/sepolicy_vndr",
+    "remote": "evo-devices"
+  },
+  {
+    "repository": "hardware_mediatek",
+    "target_path": "hardware/mediatek",
+    "remote": "evo-devices"
+  },
+  {
+    "repository": "hardware_xiaomi",
+    "target_path": "hardware/xiaomi",
+    "remote": "evo-devices"
+  }
+]

@@ -14,7 +14,10 @@ $(call inherit-product, device/xiaomi/dew/device.mk)
 # Insecure ADB
 WITH_ADB_INSECURE := true
 
-# Inherit some common LineageOS stuff.
+# Evolution X uses WITH_GMS to select the Google apps package.
+WITH_GAPPS := true
+WITH_GMS := $(WITH_GAPPS)
+
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
 PRODUCT_SYSTEM_PROPERTIES += \

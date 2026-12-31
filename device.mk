@@ -26,6 +26,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/developer_gsi_keys.mk)
 $(call inherit-product-if-exists, hardware/mediatek/overlay/mssi.mk)
 PRODUCT_PACKAGES += \
     DewFrameworkResOverlay \
+    DewSettingsOverlay \
     DewSettingsProviderOverlay \
     DewSystemUIResOverlay
 
@@ -318,11 +319,9 @@ PRODUCT_PACKAGES += \
     android.hardware.vibrator-service.mediatek
 
 # WiFi
-$(call soong_config_set_bool,mediatek_wifi_hal,use_pre_baklava_qpr0_struct,true)
 PRODUCT_PACKAGES += \
     android.hardware.wifi-service \
     hostapd \
-    libwifi-hal-wrapper \
     wlan_assistant \
     wpa_supplicant
 
