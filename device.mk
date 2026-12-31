@@ -22,6 +22,11 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 # Installs gsi keys into ramdisk, to boot a developer GSI with verified boot.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/developer_gsi_keys.mk)
 
+# MediaTek overlays read these values before BoardConfig.mk is loaded.
+BOARD_SHIPPING_API_LEVEL := 30
+ENABLE_VENDOR_RIL_SERVICE := true
+TARGET_BOARD_PLATFORM := mt6768
+
 # Overlays
 $(call inherit-product-if-exists, hardware/mediatek/overlay/mssi.mk)
 PRODUCT_PACKAGES += \
