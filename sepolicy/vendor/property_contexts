@@ -1,0 +1,17 @@
+# Radio
+ro.vendor.radio.                  u:object_r:vendor_mtk_radio_prop:s0
+persist.vendor.ssr.               u:object_r:vendor_mtk_radio_prop:s0
+ro.vendor.oem.                    u:object_r:vendor_oem_prop:s0
+
+# Fingerprint
+persist.vendor.fpc.               u:object_r:vendor_fp_prop:s0
+persist.vendor.sys.fp.            u:object_r:vendor_fp_prop:s0
+persist.vendor.fingerprint.       u:object_r:vendor_fp_prop:s0
+vendor.fpc.                       u:object_r:vendor_fp_prop:s0
+vendor.silead.fp.                 u:object_r:vendor_fp_prop:s0
+
+# Thermal
+vendor.sys.thermal.               u:object_r:vendor_thermal_prop:s0
+
+# Camera
+persist.vendor.camera.            u:object_r:vendor_mtk_camera_prop:s0

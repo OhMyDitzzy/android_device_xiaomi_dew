@@ -1,14 +1,29 @@
-# Device tree for Redmi 15C 4G and POCO C85 4G
+Device Tree for Redmi 15C/Poco C85 (dew)
+==========================================
 
-Both devices share the codename `dew`. The device tree belongs in `device/xiaomi/dew` within the Android source tree.
+The Redmi 15C/Poco C85 (codenamed _"dew"_) is a low-end smartphone from Xiaomi.
+It was released in August 2025.
 
-## Branches
+| Basic                   | Spec Sheet                                                                                                                     |
+| -----------------------:|:------------------------------------------------------------------------------------------------------------------------------ |
+| CPU                     | Octa-core (2x2.0 GHz Cortex-A75 & 6x1.8 GHz Cortex-A55)                                                 |
+| Chipset                 | MediaTek MT6768 Helio G81-Ultra (12 nm)                                                                                       |
+| GPU                     | Mali-G52 MC2                                                                                                                   |
+| Memory                  | 4/6/8 GB RAM                                                                                                                     |
+| Shipped Android Version | 15.0                                                                                                                           |
+| Storage                 | 64/128/256 GB                                                                                                                    |
+| Battery                 | Non-removable Li-Po 5160 mAh battery 18W                                                                                           |
+| Display                 | IPS LCD 120Hz, 450 nits (typ), 600 nits (HBM)                               |
+| Camera (Back)(Main)     | 50 MP, f/1.8, 28mm (wide), PDAF                                                                                 |
+| Camera (Front)          | 8 MP                                                                                                                          |
 
-The default branch (`main`) contains only this README. Device configurations will be organized by ROM and version on separate branches.
+## Device picture
+![dew](https://fdn2.gsmarena.com/vv/bigpic/xiaomi-redmi-15c-4g.jpg)
 
-## Related repositories
-
-| Component | Android source path |
-| --- | --- |
-| [Prebuilt kernel](https://github.com/OhMyDitzzy/android_device_xiaomi_dew-kernel) | `device/xiaomi/dew-kernel` |
-| [Vendor blobs](https://github.com/OhMyDitzzy/proprietary_vendor_xiaomi_dew) | `vendor/xiaomi/dew` |
+```
+#
+# Copyright (C) 2026 plrine.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+```
