@@ -68,6 +68,30 @@ This uses the shared MediaTek base configuration, including `pmf=1`,
 not specify the other three settings. Both device overlays are unchanged.
 Wi-Fi operation still needs testing on a completed build.
 
+## Platform 202604 Type-C SELinux label
+
+The platform policy in Evolution X `system_sepolicy` revision
+`d615f412583f0fc051ef6969fd1e6d07dcca343b` labels `/sys/class/typec` as
+`sysfs_typec` in `compat/plat_sepolicy_genfs_202604.cil`. MediaTek policy
+revision `0aca6acb8e31edd7c8877006d9a1947b718e9116` labels the same path as
+`sysfs_usb_nonplat`. These duplicate `genfscon` entries stop
+`precompiled_sepolicy` compilation.
+
+After updating this device tree, run the included helper from the Android
+source root before resuming the build.
+
+```sh
+sh device/xiaomi/dew/scripts/apply-typec-genfs-fix.sh
+```
+
+The helper requires the platform's `sysfs_typec` label and removes only the
+duplicate entry in `device/mediatek/sepolicy_vndr/base/vendor/genfs_contexts`.
+It reports success when that entry is already absent and refuses a patch
+that does not match the source. The change remains local to the MediaTek
+policy repository; review its diff before syncing and rerun the helper after
+source updates. Keep `out` when resuming the build. This fix has not been
+tested in a build or on a device.
+
 ```
 #
 # Copyright (C) 2026 plrine.
